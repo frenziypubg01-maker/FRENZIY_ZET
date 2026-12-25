@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FRENZIY_ZET — Sun'iy Intellekt</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: #121a30;
+        --panel-2: #18223d;
+        --text: #eef3ff;
+        --muted: #9fb0d6;
+        --border: rgba(255, 255, 255, 0.1);
+        --accent: #4f7cff;
+        --accent-2: #00d2a8;
+        --user-msg: #2952d6;
+        --ai-msg: #1a2542;
+        --danger: #ff5c77;
+      }
+
+      body.light {
+        --bg: #f3f6fc;
+        --panel: #ffffff;
+        --panel-2: #eef2fa;
+        --text: #111827;
+        --muted: #5b6882;
+        --border: rgba(17, 24, 39, 0.12);
+        --accent: #2563eb;
+        --accent-2: #0d9488;
+        --user-msg: #2563eb;
+        --ai-msg: #eef2fa;
+        --danger: #dc2626;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        height: 100vh;
+      }
+
+      .sidebar {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .brand h1 {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(0, 210, 168, 0.16);
+        color: var(--accent-2);
+        font-weight: 700;
+      }
+
+      .badge.offline {
+        background: rgba(255, 193, 7, 0.16);
+        color: #ffc107;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.15s ease;
+      }
+
+      .btn:hover {
+        filter: brightness(1.08);
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: transparent;
+        color: #fff;
+      }
+
+      .history-title {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-top: 4px;
+      }
+
+      .history-list {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .history-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text);
+        cursor: pointer;
+        text-align: left;
+        font-size: 14px;
+      }
+
+      .history-item.active,
+      .history-item:hover {
+        background: var(--panel-2);
+        border-color: var(--border);
+      }
+
+      .history-item span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+
+      .del-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .del-btn:hover {
+        color: var(--danger);
+      }
+
+      .sidebar-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        min-width: 0;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 20px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .menu-btn {
+        display: none;
+      }
+
+      .status-wrap {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .status-wrap strong {
+        font-size: 15px;
+      }
+
+      .status-wrap small {
+        font-size: 12px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .clock-box {
+        text-align: right;
+        padding: 6px 12px;
+        border-radius: 10px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        line-height: 1.25;
+      }
+
+      .clock-time {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--accent-2);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .clock-date {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .msg {
+        max-width: 780px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+        border: 1px solid var(--border);
+        animation: fadeIn 0.18s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .msg.user {
+        align-self: flex-end;
+        background: var(--user-msg);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+      }
+
+      .msg.ai {
+        align-self: flex-start;
+        background: var(--ai-msg);
+        border-bottom-left-radius: 4px;
+      }
+
+      .msg.error {
+        border-color: rgba(255, 92, 119, 0.55);
+        background: rgba(255, 92, 119, 0.12);
+      }
+
+      .msg-meta {
+        font-size: 11px;
+        opacity: 0.72;
+        margin-top: 6px;
+        text-align: right;
+      }
+
+      .msg.typing {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .dots {
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent-2);
+        animation: bounce 1.1s infinite ease-in-out;
+      }
+
+      .dots i:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .dots i:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.6);
+          opacity: 0.4;
+        }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .composer {
+        display: flex;
+        gap: 10px;
+        padding: 16px 20px;
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+      }
+
+      .composer textarea {
+        flex: 1;
+        resize: none;
+        min-height: 48px;
+        max-height: 140px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 15px;
+        outline: none;
+      }
+
+      .composer textarea:focus {
+        border-color: var(--accent);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 460px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .modal h2 {
+        font-size: 18px;
+      }
+
+      .modal p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .modal input {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 14px;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      @media (max-width: 820px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: fixed;
+          inset: 0 auto 0 0;
+          width: 270px;
+          z-index: 40;
+          transform: translateX(-100%);
+          transition: transform 0.2s ease;
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .menu-btn {
+          display: inline-flex;
+        }
+
+        .clock-box {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <h1>FRENZIY_ZET</h1>
+          <span class="badge offline" id="modeBadge">OFLAYN</span>
+        </div>
+
+        <button class="btn btn-primary" id="newChatBtn" type="button">
+          + Yangi suhbat
+        </button>
+
+        <div class="history-title">Suhbatlar tarixi</div>
+        <div class="history-list" id="historyList"></div>
+
+        <div class="sidebar-actions">
+          <button class="btn" id="openSettingsBtn" type="button">
+            ⚙️ API Sozlamalari
+          </button>
+          <button class="btn" id="themeBtn" type="button">🌓 Tema</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="btn menu-btn" id="menuBtn" type="button">☰</button>
+            <div class="status-wrap">
+              <strong>FRENZIY_ZET AI</strong>
+              <small id="statusText">Oflayn aqlli rejim</small>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="clock-box" aria-live="polite">
+              <div class="clock-time" id="clockTime">--:--:--</div>
+              <div class="clock-date" id="clockDate">-- --- ----</div>
+            </div>
+            <button class="btn" id="clearChatBtn" type="button">
+              Tozalash
+            </button>
+          </div>
+        </header>
+
+        <section class="messages" id="messages"></section>
+
+        <form class="composer" id="chatForm">
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="FRENZIY_ZET ga savol yozing..."
+            required
+          ></textarea>
+          <button class="btn btn-primary" id="sendBtn" type="submit">
+            Yuborish
+          </button>
+        </form>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+      <div class="modal">
+        <h2>⚙️ FRENZIY_ZET API Sozlamalari</h2>
+        <p>
+          Onlayn tezkor javoblar uchun Gemini API kalitingizni kiriting. Kalit
+          faqat brauzeringizdagi <code>localStorage</code> da saqlanadi.
+        </p>
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="API kalitingizni kiriting..."
+          autocomplete="off"
+        />
+        <div class="modal-actions">
+          <button class="btn" id="closeSettingsBtn" type="button">
+            Yopish
+          </button>
+          <button class="btn btn-primary" id="saveApiKeyBtn" type="button">
+            Saqlash
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "frenziy_zet_api_key";
+      const MODEL_KEY = "frenziy_zet_cached_model";
+      const CHATS_KEY = "frenziy_zet_chats_all_v1";
+      const THEME_KEY = "frenziy_zet_theme_v1";
+
+      const MONTHS_UZ = [
+        "yanvar",
+        "fevral",
+        "mart",
+        "aprel",
+        "may",
+        "iyun",
+        "iyul",
+        "avgust",
+        "sentabr",
+        "oktabr",
+        "noyabr",
+        "dekabr",
+      ];
+
+      const WEEKDAYS_UZ = [
+        "Yakshanba",
+        "Dushanba",
+        "Seshanba",
+        "Chorshanba",
+        "Payshanba",
+        "Juma",
+        "Shanba",
+      ];
+
+      const BASE_SYSTEM_PROMPT =
+        "Sen FRENZIY_ZET nomli aqlli, tezkor sun'iy intellektsan. Seni Rahimjon yaratgan. " +
+        "Agar kimdir 'seni kim yaratgan?', 'yaratuvching kim?', 'eganging kim?' yoki shunga o'xshash savol bersa, " +
+        "'Meni Rahimjon yaratgan!' deb aniq va faxr bilan javob ber. " +
+        "Barcha savollarga o'zbek tilida, aniq, tushunarli va qisqa-lo'nda javob ber.";
+
+      const state = {
+        apiKey: (localStorage.getItem(STORAGE_KEY) || "").trim(),
+        activeModel: localStorage.getItem(MODEL_KEY) || "",
+        cachedModels: [],
+        chats: JSON.parse(localStorage.getItem(CHATS_KEY) || "[]"),
+        activeId: null,
+        busy: false,
+      };
+
+      const el = {
+        sidebar: document.getElementById("sidebar"),
+        menuBtn: document.getElementById("menuBtn"),
+        newChatBtn: document.getElementById("newChatBtn"),
+        historyList: document.getElementById("historyList"),
+        openSettingsBtn: document.getElementById("openSettingsBtn"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        saveApiKeyBtn: document.getElementById("saveApiKeyBtn"),
+        settingsModal: document.getElementById("settingsModal"),
+        apiKeyInput: document.getElementById("apiKeyInput"),
+        themeBtn: document.getElementById("themeBtn"),
+        clearChatBtn: document.getElementById("clearChatBtn"),
+        modeBadge: document.getElementById("modeBadge"),
+        statusText: document.getElementById("statusText"),
+        clockTime: document.getElementById("clockTime"),
+        clockDate: document.getElementById("clockDate"),
+        messages: document.getElementById("messages"),
+        chatForm: document.getElementById("chatForm"),
+        promptInput: document.getElementById("promptInput"),
+        sendBtn: document.getElementById("sendBtn"),
+      };
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function getFormattedDateTime(date = new Date()) {
+        const year = date.getFullYear();
+        const monthName = MONTHS_UZ[date.getMonth()];
+        const day = date.getDate();
+        const weekday = WEEKDAYS_UZ[date.getDay()];
+        const hours = pad2(date.getHours());
+        const minutes = pad2(date.getMinutes());
+        const seconds = pad2(date.getSeconds());
+
+        return {
+          timeText: `${hours}:${minutes}:${seconds}`,
+          shortTime: `${hours}:${minutes}`,
+          dateText: `${weekday}, ${day}-${monthName} ${year}-yil`,
+          fullText: `${year}-yil ${day}-${monthName} (${weekday}), soat ${hours}:${minutes}:${seconds}`,
+        };
+      }
+
+      function updateClock() {
+        const now = getFormattedDateTime(new Date());
+        el.clockTime.textContent = now.timeText;
+        el.clockDate.textContent = now.dateText;
+      }
+
+      function getSystemPromptWithTime() {
+        const now = getFormattedDateTime(new Date());
+        return `${BASE_SYSTEM_PROMPT} Joriy sana va vaqt: ${now.fullText}.`;
+      }
+
+      function applyTheme() {
+        document.body.classList.toggle(
+          "light",
+          localStorage.getItem(THEME_KEY) === "light",
+        );
+      }
+
+      function updateModeUI() {
+        const online = Boolean(state.apiKey.trim());
+        el.modeBadge.textContent = online ? "ONLAYN" : "OFLAYN";
+        el.modeBadge.classList.toggle("offline", !online);
+        if (!online) {
+          el.statusText.textContent =
+            "Oflayn aqlli rejim (API kalit kiritilmagan)";
+        } else if (state.activeModel) {
+          el.statusText.textContent = `Tezkor onlayn rejim • ${state.activeModel}`;
+        } else {
+          el.statusText.textContent = "Onlayn AI rejim (tayyor)";
+        }
+      }
+
+      function saveChats() {
+        localStorage.setItem(CHATS_KEY, JSON.stringify(state.chats));
+      }
+
+      function createChat() {
+        const now = getFormattedDateTime(new Date());
+        const chat = {
+          id: "chat_" + Date.now(),
+          title: "Yangi suhbat",
+          messages: [
+            {
+              role: "ai",
+              time: now.shortTime,
+              text: `Salom! Men FRENZIY_ZET AI. Meni Rahimjon yaratgan. Bugun ${now.dateText}, soat ${now.shortTime}.`,
+            },
+          ],
+        };
+        state.chats.unshift(chat);
+        state.activeId = chat.id;
+        saveChats();
+        renderAll();
+      }
+
+      function getActiveChat() {
+        return (
+          state.chats.find((c) => c.id === state.activeId) || state.chats[0]
+        );
+      }
+
+      function renderHistory() {
+        el.historyList.innerHTML = "";
+        for (const chat of state.chats) {
+          const item = document.createElement("div");
+          item.className =
+            "history-item" + (chat.id === state.activeId ? " active" : "");
+
+          const title = document.createElement("span");
+          title.textContent = chat.title;
+          title.onclick = () => {
+            state.activeId = chat.id;
+            el.sidebar.classList.remove("open");
+            renderAll();
+          };
+
+          const del = document.createElement("button");
+          del.className = "del-btn";
+          del.type = "button";
+          del.textContent = "✕";
+          del.title = "O'chirish";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            state.chats = state.chats.filter((c) => c.id !== chat.id);
+            if (!state.chats.length) {
+              createChat();
+              return;
+            }
+            if (state.activeId === chat.id) state.activeId = state.chats[0].id;
+            saveChats();
+            renderAll();
+          };
+
+          item.append(title, del);
+          el.historyList.appendChild(item);
+        }
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        el.messages.innerHTML = "";
+        if (!chat) return;
+        for (const m of chat.messages) {
+          const div = document.createElement("div");
+          div.className = "msg " + m.role + (m.error ? " error" : "");
+
+          const body = document.createElement("div");
+          body.textContent = m.text;
+          div.appendChild(body);
+
+          if (m.time) {
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+            meta.textContent = m.time;
+            div.appendChild(meta);
+          }
+
+          el.messages.appendChild(div);
+        }
+        if (state.busy) {
+          const typing = document.createElement("div");
+          typing.className = "msg ai typing";
+          typing.innerHTML =
+            '<span>FRENZIY_ZET javob yozmoqda</span><span class="dots"><i></i><i></i><i></i></span>';
+          el.messages.appendChild(typing);
+        }
+        el.messages.scrollTop = el.messages.scrollHeight;
+      }
+
+      function renderAll() {
+        updateModeUI();
+        renderHistory();
+        renderMessages();
+      }
+
+      function offlineReply(prompt) {
+        const q = prompt.toLowerCase();
+        const now = getFormattedDateTime(new Date());
+        if (
+          q.includes("kim yaratgan") ||
+          q.includes("yaratuvching") ||
+          q.includes("eganging")
+        ) {
+          return "Meni Rahimjon yaratgan!";
+        }
+        if (
+          q.includes("soat") ||
+          q.includes("vaqt") ||
+          q.includes("sana") ||
+          q.includes("yil") ||
+          q.includes("oy")
+        ) {
+          return `Hozir ${now.fullText}.`;
+        }
+        if (q.includes("salom") || q.includes("assalom")) {
+          return "Assalomu alaykum! FRENZIY_ZET AI xizmatda. Nimada yordam bera olaman?";
+        }
+        if (
+          q.includes("html") ||
+          q.includes("css") ||
+          q.includes("javascript") ||
+          q.includes("js")
+        ) {
+          return "Veb loyihada tuzilma, dizayn va mantiq bitta faylda ham, bo‘lib ham ishlaydi.";
+        }
+        return "Hozir oflayn rejimdaman. Onlayn javoblar uchun ⚙️ API Sozlamalari dan Gemini API kalitini kiriting.";
+      }
+
+      async function fetchAvailableModels(cleanKey) {
+        if (state.cachedModels.length) return state.cachedModels;
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`;
+        const res = await fetch(url);
+        const raw = await res.text();
+        if (!res.ok) {
+          throw new Error(
+            `API kalit xatosi (${res.status}): ${raw.slice(0, 140)}`,
+          );
+        }
+        const data = JSON.parse(raw);
+        const names = (data.models || [])
+          .filter((m) =>
+            (m.supportedGenerationMethods || []).includes("generateContent"),
+          )
+          .map((m) => m.name.replace(/^models\//, ""));
+
+        const sorted = [
+          ...names.filter((n) => n.includes("flash-lite")),
+          ...names.filter(
+            (n) => n.includes("flash") && !n.includes("flash-lite"),
+          ),
+          ...names.filter((n) => !n.includes("flash")),
+        ];
+
+        state.cachedModels = sorted;
+        return sorted;
+      }
+
+      function buildContents(chat) {
+        const recent = (chat?.messages || [])
+          .filter((m) => !m.error && (m.role === "user" || m.role === "ai"))
+          .slice(-8);
+
+        return recent.map((m) => ({
+          role: m.role === "ai" ? "model" : "user",
+          parts: [{ text: m.text }],
+        }));
+      }
+
+      async function callModel(model, cleanKey, contents) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: getSystemPromptWithTime() }],
+              },
+              contents,
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 1024,
+              },
+            }),
+          });
+          const raw = await res.text();
+          if (!res.ok) {
+            throw new Error(`${model} (${res.status}): ${raw.slice(0, 140)}`);
+          }
+          const data = JSON.parse(raw);
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (!text) throw new Error(`${model}: bo'sh javob`);
+          return text;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function askGeminiAPI(chat) {
+        const cleanKey = state.apiKey.trim();
+        const contents = buildContents(chat);
+
+        if (state.activeModel) {
+          try {
+            return await callModel(state.activeModel, cleanKey, contents);
+          } catch {
+            state.activeModel = "";
+            localStorage.removeItem(MODEL_KEY);
+          }
+        }
+
+        const models = await fetchAvailableModels(cleanKey);
+        let lastErr = "";
+        for (const model of models) {
+          try {
+            const text = await callModel(model, cleanKey, contents);
+            state.activeModel = model;
+            localStorage.setItem(MODEL_KEY, model);
+            updateModeUI();
+            return text;
+          } catch (err) {
+            lastErr =
+              err.name === "AbortError" ? `${model}: vaqt tugadi` : err.message;
+          }
+        }
+        throw new Error(lastErr || "Hech bir model javob bermadi.");
+      }
+
+      el.chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.busy) return;
+        const prompt = el.promptInput.value.trim();
+        if (!prompt) return;
+
+        const chat = getActiveChat();
+        const sentAt = getFormattedDateTime(new Date()).shortTime;
+
+        if (chat.title === "Yangi suhbat") {
+          chat.title = prompt.slice(0, 28);
+        }
+        chat.messages.push({ role: "user", text: prompt, time: sentAt });
+        el.promptInput.value = "";
+        el.promptInput.style.height = "auto";
+        state.busy = true;
+        el.sendBtn.disabled = true;
+        saveChats();
+        renderAll();
+
+        try {
+          const reply = state.apiKey.trim()
+            ? await askGeminiAPI(chat)
+            : offlineReply(prompt);
+          const replyAt = getFormattedDateTime(new Date()).shortTime;
+          chat.messages.push({ role: "ai", text: reply, time: replyAt });
+        } catch (err) {
+          const errAt = getFormattedDateTime(new Date()).shortTime;
+          chat.messages.push({
+            role: "ai",
+            error: true,
+            time: errAt,
+            text: `Xatolik: ${err.message}\n\nOflayn javob: ${offlineReply(prompt)}`,
+          });
+        } finally {
+          state.busy = false;
+          el.sendBtn.disabled = false;
+          saveChats();
+          renderAll();
+        }
+      });
+
+      el.promptInput.addEventListener("input", () => {
+        el.promptInput.style.height = "auto";
+        el.promptInput.style.height =
+          Math.min(el.promptInput.scrollHeight, 140) + "px";
+      });
+
+      el.promptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          el.chatForm.requestSubmit();
+        }
+      });
+
+      el.newChatBtn.onclick = createChat;
+      el.clearChatBtn.onclick = () => {
+        const chat = getActiveChat();
+        if (!chat) return;
+        const now = getFormattedDateTime(new Date()).shortTime;
+        chat.messages = [
+          {
+            role: "ai",
+            text: "Suhbat tozalandi. Yangi savol bering.",
+            time: now,
+          },
+        ];
+        saveChats();
+        renderMessages();
+      };
+
+      el.themeBtn.onclick = () => {
+        const next = document.body.classList.contains("light")
+          ? "dark"
+          : "light";
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme();
+      };
+
+      el.menuBtn.onclick = () => el.sidebar.classList.toggle("open");
+      el.openSettingsBtn.onclick = () => {
+        el.apiKeyInput.value = state.apiKey;
+        el.settingsModal.classList.add("open");
+      };
+      el.closeSettingsBtn.onclick = () =>
+        el.settingsModal.classList.remove("open");
+      el.saveApiKeyBtn.onclick = () => {
+        state.apiKey = el.apiKeyInput.value.trim();
+        state.activeModel = "";
+        state.cachedModels = [];
+        localStorage.setItem(STORAGE_KEY, state.apiKey);
+        localStorage.removeItem(MODEL_KEY);
+        el.settingsModal.classList.remove("open");
+        updateModeUI();
+      };
+
+      applyTheme();
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      if (!state.chats.length) {
+        createChat();
+      } else {
+        state.activeId = state.chats[0].id;
+        renderAll();
+      }
+    </script>
+  </body>
+</html>
